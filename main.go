@@ -14,13 +14,26 @@ func main () {
 		fmt.Println("Error reading file:", err)
 		return
 	}
+
 	s := string(data)
 	re  := regexp.MustCompile(`\(.+?\)`)
 	matches := re.FindAllString(s, -1)
 	for _, find := range matches {
 		s = applyTransformation(find, s)
+	
 	}
-fmt.Println(s)
+s = fixPunctuation(s)
+
+s = fixArticles(s)
+
+		
+		outputFile := os.Args[2]
+	err = os.WriteFile(outputFile, []byte(s), 0644)
+	if err != nil {
+		fmt.Println("Error", err)
+		return
+}
+// fmt.Println(s)
 }
 
 func applyTransformation(tag string, s string) string {
@@ -92,7 +105,29 @@ func capitalize (s string) string {
 	return s
 }
 
-func fixPunctuation(s string) string.
+func fixPunctuation(s string) string {
+	s = strings.Replace(s, "...", "ELLIPSIS", -1)
+	    re := regexp.MustCompile(` ([.,!?:;])`)
+		rep := regexp.MustCompile(`([.,!?:;])(\S)`)
+		
+		s = re.ReplaceAllString(s, "$1")
+		s = rep.ReplaceAllString(s, "$1 $2")
+		
+		s = strings.Replace(s, "ELLIPSIS", "...", -1)
+    
+	return s
+}
+func fixArticles(s string) string {
+	// re := regexp.MustCompile(`\b[aA] [aeiouAEIOUhH]`)
+re := regexp.MustCompile(` (a) ([aeiouAEIOUhH])`)
+	rep := regexp.MustCompile(` (A) ([aeiouAEIOUhH])`)
+	// fmt.Println("before:", s)
+	s = re.ReplaceAllString(s," an $2" )
+	s = rep.ReplaceAllString(s," An $2" )
+// 	fmt.Println("after:", s)
+// fmt.Println("matches:", re.FindAllString(s, -1))
+	return s
+}
 
 // func main() {
 // 	inputfile  :=  os.Args[1]
